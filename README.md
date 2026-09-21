@@ -1,9 +1,5 @@
 # DNS Security Validator
 
-[![CI](https://github.com/devil-vk/DNS-Security-Validator/actions/workflows/ci.yml/badge.svg)](https://github.com/devil-vk/DNS-Security-Validator/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-
 A DNSSEC security auditor, written from the RFCs up in Python, that **validates the DNS chain
 of trust the way a real validating resolver does** - and then shows what happens when an
 attacker tampers with the data. Enter a domain, get one scored report.
