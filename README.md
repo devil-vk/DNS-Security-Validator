@@ -9,8 +9,6 @@ $ dnssec-validator audit example.com
 ========================================================================
 DNSSEC SECURITY AUDIT  example.com  (A)
 ========================================================================
-Score:   97/100  grade A
-Verdict: Strong DNSSEC deployment - the chain of trust, denial proofs and key management all check out.
 
 Sections:
   Chain of trust         [####################] 40/40  VALID
