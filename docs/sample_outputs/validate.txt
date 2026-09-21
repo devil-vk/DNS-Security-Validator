@@ -1,0 +1,57 @@
+$ dnssec-validator validate example.com A
+Domain: example.com
+Record: A
+Zone:   example.com
+Answer: 172.66.147.243, 104.20.23.154
+DNSSEC Validation: VALID
+
+Steps:
+  [ OK ] Answer records retrieved
+         172.66.147.243, 104.20.23.154
+  [ OK ] RRSIG present
+         signed by zone example.com, key tag(s) 34505
+  [ OK ] DNSKEY retrieved
+         3 ZSK, 1 KSK (KSK tags: 2371)
+  [ OK ] RRSIG verified using ZSK
+         verified with key tag(s) 34505 (ZSK)
+  [ OK ] DNSKEY RRset signed by KSK
+         verified with key tag(s) 2371 (KSK)
+  [ OK ] DS matched parent
+         DS key tag 2371 (digest type 2) matches KSK 2371
+
+$ dnssec-validator validate www.iith.ac.in A
+Domain: www.iith.ac.in
+Record: A
+Answer: 103.232.241.56
+DNSSEC Validation: UNSIGNED
+Failure Point:     MISSING_RRSIG
+
+Steps:
+  [ OK ] Answer records retrieved
+         103.232.241.56
+  [FAIL] RRSIG present
+         answer is unsigned
+
+Failure Reason:
+  - no RRSIG returned for the answer
+
+$ dnssec-validator validate cloudflare.com AAAA
+Domain: cloudflare.com
+Record: AAAA
+Zone:   cloudflare.com
+Answer: 2606:4700::6810:84e5, 2606:4700::6810:85e5
+DNSSEC Validation: VALID
+
+Steps:
+  [ OK ] Answer records retrieved
+         2606:4700::6810:84e5, 2606:4700::6810:85e5
+  [ OK ] RRSIG present
+         signed by zone cloudflare.com, key tag(s) 34505
+  [ OK ] DNSKEY retrieved
+         1 ZSK, 1 KSK (KSK tags: 2371)
+  [ OK ] RRSIG verified using ZSK
+         verified with key tag(s) 34505 (ZSK)
+  [ OK ] DNSKEY RRset signed by KSK
+         verified with key tag(s) 2371 (KSK)
+  [ OK ] DS matched parent
+         DS key tag 2371 (digest type 2) matches KSK 2371

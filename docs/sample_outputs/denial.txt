@@ -1,0 +1,66 @@
+$ dnssec-validator denial mail.example.com TXT
+Query: mail.example.com TXT
+Result: DOES NOT EXIST (NODATA)
+Proof: VALID (NSEC)
+Zone:  example.com
+
+Checks:
+  [ OK ] Negative response detected
+         NODATA - name exists but has no such record type
+  [ OK ] NSEC retrieved
+         1 record(s): mail.example.com.
+  [ OK ] RRSIG verified for NSEC mail.example.com.
+         verified with key tag(s) 34505 (ZSK)
+  [ OK ] DNSKEY retrieved
+         3 ZSK, 1 KSK
+  [ OK ] DNSKEY RRset signed by KSK
+         verified with key tag(s) 2371 (KSK)
+  [ OK ] KSK matched parent DS
+         DS key tag 2371 (digest type 2) matches KSK 2371
+  [ OK ] Coverage of query name
+         NSEC owner mail.example.com. matches query name and its type bitmap ['RRSIG', 'NSEC', 'TYPE128'] lacks TXT
+
+$ dnssec-validator denial doesnotexist-abc123.nic.cz A
+Query: doesnotexist-abc123.nic.cz A
+Result: DOES NOT EXIST (NXDOMAIN)
+Proof: VALID (NSEC3)
+Zone:  nic.cz
+
+Checks:
+  [ OK ] Negative response detected
+         NXDOMAIN - name does not exist
+  [ OK ] NSEC3 retrieved
+         3 record(s): 4pabpkb9qfiu07timlng6l146arruuvn.nic.cz.; 21pn8edobn9im8dn8f3fo9jvit7jgtng.nic.cz.; 0g905rgle0ob9p7tim6511el0vhepk8p.nic.cz.
+  [ OK ] RRSIG verified for NSEC3 4pabpkb9qfiu07timlng6l146arruuvn.nic.cz.
+         verified with key tag(s) 178 (ZSK)
+  [ OK ] RRSIG verified for NSEC3 21pn8edobn9im8dn8f3fo9jvit7jgtng.nic.cz.
+         verified with key tag(s) 178 (ZSK)
+  [ OK ] RRSIG verified for NSEC3 0g905rgle0ob9p7tim6511el0vhepk8p.nic.cz.
+         verified with key tag(s) 178 (ZSK)
+  [ OK ] DNSKEY retrieved
+         1 ZSK, 1 KSK
+  [ OK ] DNSKEY RRset signed by KSK
+         verified with key tag(s) 37589 (KSK)
+  [ OK ] KSK matched parent DS
+         DS key tag 37589 (digest type 2) matches KSK 37589
+  [ OK ] Coverage of query name
+         closest encloser nic.cz. matched; next closer doesnotexist-abc123.nic.cz. covered (H=231N19U7VMI9...); wildcard *.nic.cz. proven absent
+
+$ dnssec-validator denial example.com MX
+Query: example.com MX
+Result: EXISTS
+
+Checks:
+  [ OK ] Record exists
+         answer section contains the requested data; no denial to prove
+
+$ dnssec-validator denial nxdomain-test.iith.ac.in A
+Query: nxdomain-test.iith.ac.in A
+Result: DOES NOT EXIST (NXDOMAIN)
+Proof: NONE (NONE)
+
+Checks:
+  [ OK ] Negative response detected
+         NXDOMAIN - name does not exist
+  [FAIL] NSEC/NSEC3 retrieved
+         authority section carries no denial records (zone unsigned?)

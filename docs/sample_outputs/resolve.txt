@@ -1,0 +1,113 @@
+$ dnssec-validator resolve example.com A
+Query: example.com
+Type:  A
+IP: 172.66.147.243, 104.20.23.154
+DNSSEC: VERIFIED
+Path:
+  Root -> .com -> example.com
+
+Chain of trust (iterative mode):
+  [SECURE] .  via 198.41.0.4, 199.9.14.201, 192.33.4.12
+      [ OK ] Trust anchor loaded
+             root KSK DS: 20326, 38696
+      [ OK ] DNSKEY retrieved
+             2 ZSK, 2 KSK
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 20326 (KSK)
+      [ OK ] KSK matched trust anchor
+             DS key tag 20326 (digest type 2) matches KSK 20326
+  [SECURE] com  via 192.41.162.30, 192.48.79.30, 192.54.112.30
+      [ OK ] DS RRSIG verified with parent ZSK
+             verified with key tag(s) 57780 (ZSK)
+      [ OK ] DNSKEY retrieved
+             1 ZSK, 1 KSK
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 19718 (KSK)
+      [ OK ] KSK matched parent DS
+             DS key tag 19718 (digest type 2) matches KSK 19718
+  [SECURE] example.com  via 108.162.192.162, 172.64.32.162, 173.245.58.162
+      [ OK ] DS RRSIG verified with parent ZSK
+             verified with key tag(s) 41446 (ZSK)
+      [ OK ] DNSKEY retrieved
+             3 ZSK, 1 KSK
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 2371 (KSK)
+      [ OK ] KSK matched parent DS
+             DS key tag 2371 (digest type 2) matches KSK 2371
+
+Answer RRset:
+  DNSSEC Validation: VALID
+      [ OK ] Answer records retrieved
+             172.66.147.243, 104.20.23.154
+      [ OK ] RRSIG present
+             signed by zone example.com, key tag(s) 34505
+      [ OK ] DNSKEY retrieved
+             3 ZSK, 1 KSK (KSK tags: 2371)
+      [ OK ] RRSIG verified using ZSK
+             verified with key tag(s) 34505 (ZSK)
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 2371 (KSK)
+      [ OK ] DS matched parent
+             DS key tag 2371 (digest type 2) matches KSK 2371
+
+$ dnssec-validator resolve www.iith.ac.in A --brief
+Query: www.iith.ac.in
+Type:  A
+IP: 103.232.241.56
+DNSSEC: INSECURE
+Path:
+  Root -> .in -> ac.in -> iith.ac.in
+
+$ dnssec-validator resolve www.cloudflare.com AAAA --brief
+Query: www.cloudflare.com
+Type:  AAAA
+IP: 2606:4700::6810:7c60, 2606:4700::6810:7b60
+DNSSEC: VERIFIED
+Path:
+  Root -> .com -> cloudflare.com -> www.cloudflare.com
+
+$ dnssec-validator resolve www.dnssec-failed.org A     # Comcast's intentionally broken DNSSEC test zone
+Query: www.dnssec-failed.org
+Type:  A
+IP: NOT FOUND
+DNSSEC: FAILED
+Path:
+  Root -> .org -> dnssec-failed.org
+
+Chain of trust (iterative mode):
+  [SECURE] .  via 198.41.0.4, 199.9.14.201, 192.33.4.12
+      [ OK ] Trust anchor loaded
+             root KSK DS: 20326, 38696
+      [ OK ] DNSKEY retrieved
+             2 ZSK, 2 KSK
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 20326 (KSK)
+      [ OK ] KSK matched trust anchor
+             DS key tag 20326 (digest type 2) matches KSK 20326
+  [SECURE] org  via 199.249.112.1, 199.249.120.1, 199.19.57.1
+      [ OK ] DS RRSIG verified with parent ZSK
+             verified with key tag(s) 57780 (ZSK)
+      [ OK ] DNSKEY retrieved
+             3 ZSK, 2 KSK
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 26974 (KSK)
+      [ OK ] KSK matched parent DS
+             DS key tag 26974 (digest type 2) matches KSK 26974
+  [BOGUS] dnssec-failed.org  via 68.87.72.244, 68.87.85.132, 68.87.68.244
+      [ OK ] DS RRSIG verified with parent ZSK
+             verified with key tag(s) 25488 (ZSK)
+      [ OK ] DNSKEY retrieved
+             1 ZSK, 1 KSK
+      [ OK ] DNSKEY RRset signed by KSK
+             verified with key tag(s) 32784 (ZSK)
+      [FAIL] KSK matched parent DS
+             no DNSKEY matches DS (DS tags: 42069; DNSKEY tags: 50719 (KSK), 32784 (ZSK))
+
+$ dnssec-validator resolve www.wikipedia.org A --brief   # CNAME into an unsigned zone
+Query: www.wikipedia.org
+Type:  A
+IP: 103.102.166.224
+CNAME: dyna.wikimedia.org
+DNSSEC: INSECURE
+Path:
+  Root -> .org -> wikipedia.org -> [CNAME] Root -> .org -> wikimedia.org

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# SEED lab artefacts (private keys must never be committed)
+seed-lab/keys/
+seed-lab/*.signed
+seed-lab/dsset-*
+K*.key
+K*.private
+
+# generated reports
+/report.html
+*.report.html

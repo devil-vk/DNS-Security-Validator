@@ -1,0 +1,51 @@
+$ dnssec-validator validate nic.cz A --json
+{
+  "domain": "nic.cz",
+  "rtype": "A",
+  "status": "VALID",
+  "zone": "nic.cz",
+  "answers": [
+    "217.31.205.50"
+  ],
+  "steps": [
+    {
+      "name": "Answer records retrieved",
+      "ok": true,
+      "detail": "217.31.205.50"
+    },
+    {
+      "name": "RRSIG present",
+      "ok": true,
+      "detail": "signed by zone nic.cz, key tag(s) 178"
+    },
+    {
+      "name": "DNSKEY retrieved",
+      "ok": true,
+      "detail": "1 ZSK, 1 KSK (KSK tags: 37589)"
+    },
+    {
+      "name": "RRSIG verified using ZSK",
+      "ok": true,
+      "detail": "verified with key tag(s) 178 (ZSK)"
+    },
+    {
+      "name": "DNSKEY RRset signed by KSK",
+      "ok": true,
+      "detail": "verified with key tag(s) 37589 (KSK)"
+    },
+    {
+      "name": "DS matched parent",
+      "ok": true,
+      "detail": "DS key tag 37589 (digest type 2) matches KSK 37589"
+    }
+  ],
+  "failure_stage": null,
+  "failure_reason": null,
+  "signing_key_tags": [
+    178
+  ],
+  "ksk_key_tags": [
+    37589
+  ],
+  "matched_ds_key_tag": 37589
+}

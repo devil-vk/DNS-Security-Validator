@@ -1,0 +1,75 @@
+$ dnssec-validator lifecycle example.com
+Domain: example.com
+Status: ZSK Rollover in Progress
+Observations:
+  - Multiple ZSKs present (3: 36315, 34505, 9776)
+  - Only ZSK 34505 currently signs zone data - pre-publish rollover (new key published ahead of use, or old key kept for cache expiry)
+  - DS matches the active KSK 2371 - parent/child linkage consistent
+  - CDS/CDNSKEY published - zone requests automated DS update at the parent (RFC 7344/8078)
+  - Short-lived signatures (< 3 days left): A (1.04d), SOA (1.03d) - typical of online signing; must be re-signed before expiry
+
+DNSKEY records:
+  Role     Tag  Algorithm           Bits  Signs              DS
+  KSK     2371  ECDSAP256SHA256      256  DNSKEY             yes
+  ZSK     9776  ECDSAP256SHA256      256  -                  -
+  ZSK    34505  ECDSAP256SHA256      256  zone-data          -
+  ZSK    36315  ECDSAP256SHA256      256  -                  -
+
+DS records (parent):
+  tag=2371 alg=13 digest=2  matches KSK
+
+Signatures:
+  RRSIG DNSKEY  key   2371  2026-09-01 17:46:44Z -> 2026-11-01 17:46:44Z  ( 41.27 d left, valid)
+  RRSIG A       key  34505  2026-09-20 10:24:29Z -> 2026-09-22 12:24:29Z  (  1.04 d left, valid)
+  RRSIG SOA     key  34505  2026-09-20 10:10:44Z -> 2026-09-22 12:10:44Z  (  1.03 d left, valid)
+
+CDS/CDNSKEY: published
+
+$ dnssec-validator lifecycle .
+Domain: .
+Status: KSK Rollover in Progress
+Observations:
+  - Old + new KSK present (2 KSKs: 20326, 38696)
+  - DS published for every KSK - double-DS phase, old KSK can be retired
+  - Multiple ZSKs present (2: 57780, 8763)
+  - Only ZSK 57780 currently signs zone data - pre-publish rollover (new key published ahead of use, or old key kept for cache expiry)
+
+DNSKEY records:
+  Role     Tag  Algorithm           Bits  Signs              DS
+  KSK    20326  RSASHA256           2048  DNSKEY             yes
+  KSK    38696  RSASHA256           2048  -                  yes
+  ZSK     8763  RSASHA256           2048  -                  -
+  ZSK    57780  RSASHA256           2048  zone-data          -
+
+DS records (parent):
+  tag=20326 alg=8 digest=2  matches KSK
+  tag=38696 alg=8 digest=2  matches KSK
+
+Signatures:
+  RRSIG DNSKEY  key  20326  2026-09-19 00:00:00Z -> 2026-10-10 00:00:00Z  ( 18.52 d left, valid)
+  RRSIG SOA     key  57780  2026-09-21 04:00:00Z -> 2026-10-04 05:00:00Z  ( 12.73 d left, valid)
+
+$ dnssec-validator lifecycle nic.cz
+Domain: nic.cz
+Status: STABLE
+Observations:
+  - DS matches the active KSK 37589 - parent/child linkage consistent
+
+DNSKEY records:
+  Role     Tag  Algorithm           Bits  Signs              DS
+  KSK    37589  ECDSAP256SHA256      256  DNSKEY             yes
+  ZSK      178  ECDSAP256SHA256      256  zone-data          -
+
+DS records (parent):
+  tag=37589 alg=13 digest=2  matches KSK
+
+Signatures:
+  RRSIG DNSKEY  key  37589  2026-09-20 02:55:54Z -> 2026-10-04 04:25:54Z  ( 12.71 d left, valid)
+  RRSIG A       key    178  2026-09-20 01:25:54Z -> 2026-10-04 02:55:54Z  ( 12.65 d left, valid)
+  RRSIG SOA     key    178  2026-09-21 09:32:04Z -> 2026-10-05 11:02:04Z  ( 13.98 d left, valid)
+
+$ dnssec-validator lifecycle iith.ac.in
+Domain: iith.ac.in
+Status: UNSIGNED
+Observations:
+  - No DNSKEY records published - zone is not DNSSEC signed

@@ -1,0 +1,172 @@
+$ dnssec-validator tamper demo example.com
+========================================================================
+Part A - Baseline (before tampering)
+========================================================================
+Tampering: Genuine records exactly as published by the zone
+Domain: example.com
+Record: A
+Answer: 104.20.23.154, 172.66.147.243
+DNSSEC Validation: VALID
+Steps:
+  [ OK ] Answer records retrieved
+         104.20.23.154, 172.66.147.243
+  [ OK ] RRSIG present
+         signed by zone example.com, key tag(s) 34505
+  [ OK ] DNSKEY retrieved
+         3 ZSK, 1 KSK (KSK tags: 2371)
+  [ OK ] RRSIG verified using ZSK
+         verified with key tag(s) 34505 (ZSK)
+  [ OK ] DNSKEY RRset signed by KSK
+         verified with key tag(s) 2371 (KSK)
+  [ OK ] DS matched parent
+         DS key tag 2371 (digest type 2) matches KSK 2371
+
+========================================================================
+Part B/C - Scenario: tamper-ip
+========================================================================
+Tampering: A record changed 104.20.23.154, 172.66.147.243 -> 6.6.6.6; original RRSIG left in place
+Domain: example.com
+Record: A
+Answer: 6.6.6.6
+DNSSEC Validation: INVALID
+Failure Point:     RRSIG_VERIFICATION  (expected RRSIG_VERIFICATION - as predicted)
+Steps:
+  [ OK ] Answer records retrieved
+         6.6.6.6
+  [ OK ] RRSIG present
+         signed by zone example.com, key tag(s) 34505
+  [ OK ] DNSKEY retrieved
+         3 ZSK, 1 KSK (KSK tags: 2371)
+  [FAIL] RRSIG verified using DNSKEY
+         signature does not match RRset data (verify failure)
+Failure Reason:
+  - RRSIG verification failed for A record
+  - signature does not match RRset data (verify failure)
+
+========================================================================
+Part B/C - Scenario: corrupt-rrsig
+========================================================================
+Tampering: One byte of the RRSIG signature flipped; record data untouched
+Domain: example.com
+Record: A
+Answer: 104.20.23.154, 172.66.147.243
+DNSSEC Validation: INVALID
+Failure Point:     RRSIG_VERIFICATION  (expected RRSIG_VERIFICATION - as predicted)
+Steps:
+  [ OK ] Answer records retrieved
+         104.20.23.154, 172.66.147.243
+  [ OK ] RRSIG present
+         signed by zone example.com, key tag(s) 34505
+  [ OK ] DNSKEY retrieved
+         3 ZSK, 1 KSK (KSK tags: 2371)
+  [FAIL] RRSIG verified using DNSKEY
+         signature does not match RRset data (verify failure)
+Failure Reason:
+  - RRSIG verification failed for A record
+  - signature does not match RRset data (verify failure)
+
+========================================================================
+Part B/C - Scenario: strip-rrsig
+========================================================================
+Tampering: A record changed to 6.6.6.6 and RRSIG removed (downgrade attempt)
+Domain: example.com
+Record: A
+Answer: 6.6.6.6
+DNSSEC Validation: UNSIGNED
+Failure Point:     MISSING_RRSIG  (expected MISSING_RRSIG - as predicted)
+Steps:
+  [ OK ] Answer records retrieved
+         6.6.6.6
+  [FAIL] RRSIG present
+         answer is unsigned
+Failure Reason:
+  - no RRSIG returned for the answer
+
+========================================================================
+Part B/C - Scenario: forged-signature
+========================================================================
+Tampering: A record changed to 6.6.6.6 and re-signed with an attacker-generated key; zone's real DNSKEY set unchanged
+Domain: example.com
+Record: A
+Answer: 6.6.6.6
+DNSSEC Validation: INVALID
+Failure Point:     DNSKEY_MISMATCH  (expected DNSKEY_MISMATCH - as predicted)
+Steps:
+  [ OK ] Answer records retrieved
+         6.6.6.6
+  [ OK ] RRSIG present
+         signed by zone example.com, key tag(s) 26660
+  [ OK ] DNSKEY retrieved
+         3 ZSK, 1 KSK (KSK tags: 2371)
+  [FAIL] RRSIG verified using DNSKEY
+         RRSIG references key tag(s) 26660/alg13 but DNSKEY set only has 9776/alg13, 36315/alg13, 2371/alg13, 34505/alg13
+Failure Reason:
+  - RRSIG verification failed for A record
+  - RRSIG references key tag(s) 26660/alg13 but DNSKEY set only has 9776/alg13, 36315/alg13, 2371/alg13, 34505/alg13
+
+========================================================================
+Part B/C - Scenario: forged-chain
+========================================================================
+Tampering: A record changed to 6.6.6.6; attacker substitutes their own KSK+ZSK and re-signs both the A record and the DNSKEY RRset
+Domain: example.com
+Record: A
+Answer: 6.6.6.6
+DNSSEC Validation: INVALID
+Failure Point:     CHAIN_OF_TRUST  (expected CHAIN_OF_TRUST - as predicted)
+Steps:
+  [ OK ] Answer records retrieved
+         6.6.6.6
+  [ OK ] RRSIG present
+         signed by zone example.com, key tag(s) 64614
+  [ OK ] DNSKEY retrieved
+         1 ZSK, 1 KSK (KSK tags: 24406)
+  [ OK ] RRSIG verified using ZSK
+         verified with key tag(s) 64614 (ZSK)
+  [ OK ] DNSKEY RRset signed by KSK
+         verified with key tag(s) 24406 (KSK)
+  [FAIL] DS matched parent
+         no DNSKEY matches DS (DS tags: 2371; DNSKEY tags: 24406 (KSK), 64614 (ZSK))
+Failure Reason:
+  - chain of trust broken
+  - no DNSKEY matches DS (DS tags: 2371; DNSKEY tags: 24406 (KSK), 64614 (ZSK))
+
+========================================================================
+Part D - Analysis
+========================================================================
+1. Response returned by the resolver
+   A non-validating server (or the tampered authoritative server itself) answers NOERROR
+   with the fake address - it has no way to tell the record was modified.
+   A validating resolver (BIND with dnssec-validation, Unbound, 8.8.8.8, 1.1.1.1) answers
+   SERVFAIL and withholds the data, because the signature check fails.
+
+2. The AD (Authenticated Data) flag
+   Before tampering the resolver sets AD=1 - the chain Root -> TLD -> zone verified.
+   After tampering AD is never set: the data is bogus, so the resolver returns SERVFAIL
+   (or, with the CD bit set by the client, the raw data with AD=0).
+
+3. Does the custom validator accept the response?
+   baseline          -> VALID   
+   tamper-ip         -> INVALID  at RRSIG_VERIFICATION
+   corrupt-rrsig     -> INVALID  at RRSIG_VERIFICATION
+   strip-rrsig       -> UNSIGNED at MISSING_RRSIG
+   forged-signature  -> INVALID  at DNSKEY_MISMATCH
+   forged-chain      -> INVALID  at CHAIN_OF_TRUST
+
+4. Exact step where validation fails
+   tamper-ip / corrupt-rrsig : RRSIG verification - the ECDSA/RSA signature no longer
+                               matches the canonical wire form of the RRset.
+   forged-signature          : DNSKEY mismatch - the RRSIG's key tag is not in the zone's
+                               DNSKEY RRset, so no key can even be tried.
+   forged-chain              : Chain of trust (DS -> DNSKEY) - the attacker's KSK verifies its
+                               own signatures, but its digest is not the DS the parent published.
+   strip-rrsig               : Missing RRSIG - the zone is known to be signed (DS exists), so an
+                               unsigned answer is a downgrade and is rejected.
+
+5. Why DNSSEC validation fails
+   The RRSIG for example.com is a digital signature computed by the zone operator over the
+   exact canonical wire format of the RRset (owner, type, class, TTL, sorted rdata).
+   Changing a single bit of the address changes the signed message, so verification with
+   the public DNSKEY fails.  The attacker cannot produce a new valid RRSIG without the
+   private ZSK, cannot inject their own DNSKEY without the private KSK, and cannot get a
+   DS for their KSK without control of the parent zone.  Every escape route is closed by
+   the chain of trust that ends at the root trust anchor.

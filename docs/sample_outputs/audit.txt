@@ -1,0 +1,83 @@
+$ dnssec-validator audit example.com
+========================================================================
+DNSSEC SECURITY AUDIT  example.com  (A)
+========================================================================
+Score:   97/100  grade A
+Verdict: Strong DNSSEC deployment - the chain of trust, denial proofs and key management all check out.
+resolver 8.8.8.8:53 · 2026-09-21 11:51:52Z · 1.54s
+
+Sections:
+  Chain of trust         [####################] 40/40  VALID
+  Resolution path        [####################] 20/20  VERIFIED
+  Denial of existence    [####################] 15/15  VALID
+  Key lifecycle          [################....] 12/15  ZSK Rollover in Progress
+  Tamper detection       [####################] 10/10  DETECTED
+
+Findings:
+  [PASS] example.com A is DNSSEC-valid
+         RRSIG verified with key tag(s) 34505; DS 2371 matches the KSK
+  [PASS] Every zone on the path is SECURE
+         Path: Root -> .com -> example.com
+  [PASS] Non-existence is provable with NSEC
+         9bf43ffa-does-not-exist.example.com -> NODATA, signed NSEC covers the name
+  [INFO] Key lifecycle: ZSK Rollover in Progress
+         Multiple ZSKs present (3: 9776, 34505, 36315); Only ZSK 34505 currently signs zone data - pre-publish rollover (new key published ahead of use, or old key kept for cache expiry); DS matches the active KSK 2371 - parent/child linkage consistent
+  [INFO] Short-lived signatures
+         A expires in 1.04d, SOA expires in 1.02d
+  [PASS] 5/5 tampering attacks detected
+         tamper-ip -> RRSIG_VERIFICATION; corrupt-rrsig -> RRSIG_VERIFICATION; strip-rrsig -> MISSING_RRSIG; forged-signature -> DNSKEY_MISMATCH; forged-chain -> CHAIN_OF_TRUST
+
+
+$ dnssec-validator audit iith.ac.in
+========================================================================
+DNSSEC SECURITY AUDIT  iith.ac.in  (A)
+========================================================================
+Score:   0/100  grade F
+Verdict: DNSSEC is not deployed - DNS answers for this domain cannot be authenticated.
+resolver 8.8.8.8:53 · 2026-09-21 11:51:53Z · 1.16s
+
+Sections:
+  Chain of trust         [....................]  0/40  UNSIGNED
+  Resolution path        [....................]  0/20  INSECURE
+  Denial of existence    [....................]  0/15  NONE
+  Key lifecycle          [....................]  0/15  UNSIGNED
+  Tamper detection       [....................]  0/10  SKIPPED
+
+Findings:
+  [FAIL] Zone is not DNSSEC-signed
+         No RRSIG/DS published - answers can be spoofed without detection. Sign the zone and publish a DS record at the parent.
+  [WARN] Resolution path contains an unsigned delegation
+         Path: Root -> .in -> ac.in -> iith.ac.in
+  [WARN] No authenticated denial (NSEC/NSEC3 absent)
+         Negative answers can be forged - a spoofed NXDOMAIN cannot be detected.
+  [FAIL] Key lifecycle: UNSIGNED
+         No DNSKEY records published - zone is not DNSSEC signed
+  [INFO] Tampering lab skipped
+         Tamper scenarios need a validly signed record as the baseline.
+
+$ dnssec-validator audit www.dnssec-failed.org
+========================================================================
+DNSSEC SECURITY AUDIT  www.dnssec-failed.org  (A)
+========================================================================
+Score:   0/100  grade F
+Verdict: DNSSEC is deployed but BROKEN - validating resolvers will return SERVFAIL for this domain.
+resolver 8.8.8.8:53 · 2026-09-21 11:51:55Z · 6.99s
+
+Sections:
+  Chain of trust         [....................]  0/40  INVALID
+  Resolution path        [....................]  0/20  FAILED
+  Denial of existence    [....................]  0/15  NONE
+  Key lifecycle          [....................]  0/15  UNSIGNED
+  Tamper detection       [....................]  0/10  SKIPPED
+
+Findings:
+  [FAIL] Validation failed at NO_ANSWER
+         resolver 8.8.8.8 returned SERVFAIL for www.dnssec-failed.org - a validating resolver does this when the zone's DNSSEC data is bogus
+  [FAIL] Chain of trust broken at zone dnssec-failed.org
+         Path: Root -> .org -> dnssec-failed.org - no DNSKEY matches DS (DS tags: 42069; DNSKEY tags: 32784 (ZSK), 50719 (KSK))
+  [WARN] No authenticated denial (NSEC/NSEC3 absent)
+         Negative answers can be forged - a spoofed NXDOMAIN cannot be detected.
+  [FAIL] Key lifecycle: UNSIGNED
+         No DNSKEY records published - zone is not DNSSEC signed
+  [INFO] Tampering lab skipped
+         Tamper scenarios need a validly signed record as the baseline.
